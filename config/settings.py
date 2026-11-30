@@ -138,6 +138,23 @@ MAILERS = {
     },
 }
 
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
+
+# Для проверки в разработке (письма будут печататься прямо в консоль терминала):
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'noreply@example.com'
+
+# Если нужно отправлять реальные письма через SMTP (например, Яндекс или Mail.ru):
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = 'smtp.yandex.ru'
+# EMAIL_PORT = 465
+# EMAIL_USE_SSL = True
+# EMAIL_HOST_USER = 'ваш_логин@yandex.ru'
+# EMAIL_HOST_PASSWORD = 'пароль_приложения'
+# DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+
 # Media
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
