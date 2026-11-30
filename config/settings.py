@@ -138,13 +138,11 @@ MAILERS = {
     },
 }
 
+DEFAULT_FROM_EMAIL = 'noreply@example.com'
+
 LOGIN_REDIRECT_URL = '/catalog/'
 LOGOUT_REDIRECT_URL = '/catalog/'
 LOGIN_URL = 'users:login'
-
-# Для проверки в разработке (письма будут печататься прямо в консоль терминала):
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'noreply@example.com'
 
 # Если нужно отправлять реальные письма через SMTP (например, Яндекс или Mail.ru):
 # EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
