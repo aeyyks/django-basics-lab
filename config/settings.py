@@ -138,8 +138,9 @@ MAILERS = {
     },
 }
 
-LOGIN_REDIRECT_URL = '/'
-LOGOUT_REDIRECT_URL = '/'
+LOGIN_REDIRECT_URL = '/catalog/'
+LOGOUT_REDIRECT_URL = '/catalog/'
+LOGIN_URL = 'users:login'
 
 # Для проверки в разработке (письма будут печататься прямо в консоль терминала):
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
