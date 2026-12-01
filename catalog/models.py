@@ -25,6 +25,11 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="дата последнего изменения")
 
+    is_published = models.BooleanField(
+        default=False,
+        verbose_name="Опубликовано"
+    )
+
     def __str__(self):
         return f'{self.name}: {self.price}'
 
@@ -33,3 +38,6 @@ class Product(models.Model):
         ordering = ['name']
         verbose_name = 'продукт'
         verbose_name_plural = 'продукты'
+        permissions = [
+            ("can_unpublish_product", "Может отменять публикацию продукта"),
+        ]
