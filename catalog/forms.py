@@ -35,7 +35,7 @@ class StyleFormMixin:
 class ProductForm(StyleFormMixin, forms.ModelForm):
     class Meta:
         model = Product
-        exclude = ('created_at', 'updated_at', 'is_published')
+        exclude = ('created_at', 'updated_at', 'is_published', 'owner')
 
     def _validate_forbidden_words(self, value):
         if not value:
