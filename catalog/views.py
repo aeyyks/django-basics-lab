@@ -1,17 +1,40 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
+from django.core.cache import cache
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import ListView, DetailView, TemplateView, CreateView, UpdateView, DeleteView
 
 from .forms import ProductForm
-from .models import Product
+from .models import Product, Category
+from .services import get_products_by_category, get_all_products
 
 
 class HomeView(ListView):
     model = Product
     template_name = 'catalog/home.html'
     context_object_name = 'products'
+
+    def get_queryset(self):
+        # Берем все продукты из сервиса (где уже работает кеш)
+        return get_all_products()
+
+
+class CategoryProductsView(ListView):
+    model = Product
+    template_name = 'catalog/category_products.html'
+    context_object_name = 'products'
+
+    def get_queryset(self):
+        # Получаем ID категории из URL и вызываем наш сервис
+        category_id = self.kwargs.get('category_id')
+        return get_products_by_category(category_id)
+
+    def get_context_data(self, **kwargs):
+        # Дополнительно передаем в шаблон саму категорию (например, для заголовка)
+        context = super().get_context_data(**kwargs)
+        context['category'] = get_object_or_404(Category, pk=self.kwargs.get('category_id'))
+        return context
 
 
 class ContactsView(TemplateView):
@@ -22,6 +45,19 @@ class ProductDetailView(LoginRequiredMixin, DetailView):
     model = Product
     template_name = 'catalog/product_detail.html'
     context_object_name = 'product'
+
+    def get_object(self, queryset=None):
+        # Формируем уникальный ключ для конкретного продукта
+        pk = self.kwargs.get(self.pk_url_kwarg)
+        cache_key = f"product_detail_{pk}"
+        # Пытаемся достать продукт из Redis
+        product = cache.get(cache_key)
+        if not product:
+            # Если в кеше пусто — идем в базу данных стандартным методом
+            product = super().get_object(queryset)
+            # Сохраняем объект в Redis на 15 минут (900 секунд)
+            cache.set(cache_key, product, timeout=60 * 15)
+        return product
 
 
 class ProductCreateView(LoginRequiredMixin, CreateView):
